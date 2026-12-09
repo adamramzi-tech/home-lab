@@ -1,4 +1,4 @@
-# Home Lab Infrastructure Project
+# Hybrid Enterprise Infrastructure Lab
 
 A documentation-first homelab portfolio spanning Linux infrastructure, Windows enterprise infrastructure, and PowerShell automation, built, validated, and documented as a single evolving environment rather than a set of disconnected tutorials.
 
