@@ -103,6 +103,27 @@ Tenant configuration is performed through administrative portals and is therefor
 
 ---
 
+## Current Environment
+
+- Microsoft Entra tenant `brindeck.onmicrosoft.com`, with `brindeck.com` registered through Cloudflare Registrar, verified by DNS TXT record, and set as the tenant's primary domain
+- a cloud-only Global Administrator operating the tenant, and a separate emergency access account kept on the `onmicrosoft.com` domain with its password and a second, device-independent sign-in method stored offline, validated by a full cold sign-in rather than by registration alone
+- multifactor authentication required for administrative sign-in through security defaults, which also block legacy authentication protocols and device code flow
+- Microsoft Entra ID Free, the tenant's non-assignable base plan, after both trials lapsed: the Microsoft 365 Business Premium thirty-day trial that carried Microsoft Entra ID P1 through Labs 03 and 04, recurring billing disabled the day it started, had a stated expiration of 2026-10-05 and read Disabled, its SKU `Suspended`, by 01:31 UTC on 2026-10-07; the earlier Microsoft 365 Business Basic trial, with a stated expiration of 2026-09-22, read Disabled, its SKU `Suspended`, by 2026-09-23. Both SKUs keep their assignment records with no enabled units, and whether to renew, buy, or let them lapse is Lab 05's decision
+- `SYNC01`, a Windows Server 2022 member server joined to `corp.home.arpa` at `192.168.1.30`, running Microsoft Entra Connect Sync v2.6.84.0 installed with Custom settings, authenticating to the directory as `svc-entraconnect` in a purpose-built `OU=Service Accounts`
+- `brindeck.com` added to Active Directory as an alternative user principal name suffix and applied to the users in `OU=User Accounts`, since `home.arpa` is reserved by RFC 8375 and cannot be verified in a tenant; `OU=IT` deliberately keeps the on-premises suffix
+- one-way synchronization scoped to `OU=User Accounts` and `OU=Groups`, with `ms-DS-ConsistencyGuid` as the source anchor: the tenant holds ten users and one enterprise application registered by Entra Connect Sync's own installation, six of those users and four groups arriving along the synchronization boundary, and `labadmin` and the cloud-only administrative accounts remain outside the synchronized population by design
+- password hash synchronization confirmed working end to end, with a synchronized user signing in to a Microsoft cloud service as `testuser01@brindeck.com` using their existing on-premises password
+- seamless single sign-on enabled and validated from WIN11-CLIENT01: a password-free sign-in to `myapps.microsoft.com`, confirmed independently by a Kerberos service ticket for the autologon endpoint rather than inferred from the smooth sign-in alone
+- `AZUREADSSOACC` held in `OU=Protected Objects`, a new organizational unit with inheritance disabled and Full control reduced to Domain Admins, Enterprise Admins, Administrators, and SYSTEM, with the account's Kerberos key rolled and its encryption type set explicitly to AES
+- the synchronization scheduler observed rather than assumed: `SyncCycleEnabled` was found `False` since installation, corrected, and confirmed by three unattended Delta cycles landing roughly thirty minutes apart
+- a deliberately induced user principal name collision quarantined by Duplicate Attribute Resiliency and diagnosed from the tenant's provisioning error record, the synchronization client reporting a clean export throughout
+- ten groups in the tenant: the four synchronized from `OU=Groups`, which are read-only in the cloud behind a portal banner; the pre-existing cloud-only `All Company`; `Finance` and `Company Announcements`, the environment's first cloud-only security and Microsoft 365 groups, both carrying group-level license assignments and both consequently undeletable while those assignments stand; `IT-Department`, its first dynamic membership group, on `(user.department -eq "IT")`; and `Groups-Administrators`, its first role-assignable group, holding Groups Administrator at Directory scope with its membership type locked by the product; and a group named "Group for Answers in Viva Engage", which appeared on 2026-10-06, created by no lab step
+- `department` populated on all six synchronized users on-premises and `title` on `mjohnson`, the first organizational attributes this domain has carried, with a dynamic membership rule keyed to `department` evaluating across the synchronization boundary in roughly five minutes end to end
+- licensing on both models: five accounts licensed directly, two cloud-only and three synchronized with no behavioral difference between them, and one account licensed purely through group membership, with `testuser01` holding License Administrator at Directory scope; every one of those assignments now points at a suspended SKU
+- Exchange Online mailboxes for the seven licensed accounts, with no mail-flow DNS records for `brindeck.com`, so mail stays inside the tenant; since the Business Premium lapse, Outlook on the web refuses access at the tenant level. No distribution list, mail-enabled security group, shared mailbox, or mail flow rule remains from Lab 04, and `testuser01` keeps an archive mailbox and a delay release hold due to expire between 2026-10-24 and 2026-10-28
+
+---
+
 ## Track Status
 
 | Lab | Status |

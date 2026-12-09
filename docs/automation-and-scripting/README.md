@@ -87,6 +87,37 @@ A third item, of the same documentation-only shape as the second, sits beside it
 
 ---
 
+## Completed Work
+
+- `New-LabUser.ps1` authored and run from WIN11-CLIENT01: pre-flight duplicate check, AD account creation, OU placement, role group assignment, optional `Linux-Admins` membership, and four-point self-validation querying AD back after creation
+- `Remove-LabUser.ps1` authored and run from WIN11-CLIENT01: pre-flight existence check, account disablement, removal of removable group memberships while preserving the primary group and account object, and three-point self-validation
+- both scripts run end to end against a live test account (`jdoe`): provisioned with Linux access, SSH access confirmed via an authenticated session with a valid Kerberos ticket, offboarded, and SSH access confirmed denied afterward
+- cross-platform identity chain (AD group membership → SSSD resolution → PAM authorization → SSH) validated in both directions against a real account
+- SSSD cache behavior documented: a negative-cache entry for a never-resolved new account required a full `systemctl restart sssd` rather than `sss_cache -u`; post-offboarding cache updates were observed to apply per-attribute rather than atomically per-account
+- [ADR-016](../architecture/decisions/016-run-automation-scripts-from-domain-joined-client.md) established WIN11-CLIENT01, not DC01, as the standing execution endpoint for all scripts in this track
+- `Add-LabGroupMembers.ps1` authored and run from WIN11-CLIENT01: CSV-driven bulk group membership additions grouped by target group, per-member pre-validation before `Add-ADGroupMember` is called (confirmed via live diagnostic that the cmdlet validates its `-Members` array atomically), and a partial-success batch model proven with a real negative test (an invalid account excluded and reported while a valid account in the same batch still succeeded)
+- `Get-LabOUReport.ps1` authored and run from WIN11-CLIENT01: per-OU user and computer census using `-SearchScope OneLevel`, correctly enumerating all 5 OUs in the domain including the built-in `Domain Controllers` OU, with console output and optional `-ExportPath` CSV export confirmed to match exactly
+- `Get-LabAccountInventory.ps1` authored and run from WIN11-CLIENT01: full domain account inventory with resolved group memberships, reusing `Remove-LabUser.ps1`'s primary-group exclusion pattern, blank `LastLogonDate` values preserved rather than substituted, and console output and optional `-ExportPath` CSV export confirmed to match exactly
+- every script's reported result independently cross-checked against a standalone AD query run outside of any script (`Get-ADGroupMember`, `Get-ADUser`/`Get-ADComputer`, `Get-ADPrincipalGroupMembership`), rather than relying solely on each script's own internal self-validation
+- PSScriptAnalyzer and Pester 5.6.1 adopted per [ADR-017](../architecture/decisions/017-adopt-powershell-static-analysis-and-unit-testing.md): `PSAvoidUsingWriteHost` deliberately excluded via `PSScriptAnalyzerSettings.psd1` with a written justification, every other default rule active
+- 49 Pester unit tests authored across all five scripts (22 for the Lab 01 scripts, 27 for the Lab 02 scripts), every Active Directory cmdlet mocked so the suite runs on WIN11-CLIENT01 without a live domain or credentials
+- a full-library `Invoke-ScriptAnalyzer` scan (including the test files, not just the production scripts) surfaced a real `PSAvoidUsingConvertToSecureStringWithPlainText` finding in `New-LabUser.Tests.ps1`, resolved by switching to an empty `[System.Security.SecureString]::new()`; the library passes a clean, zero-finding scan and the combined 49-test suite still passes in full
+- `Get-LabGPOInventory.ps1`, `Get-LabGPOLinkReport.ps1`, and `Get-LabRSoPReport.ps1` authored and run from WIN11-CLIENT01: read-only GPO inventory, per-OU link and inheritance reporting, and Resultant Set of Policy reporting, each cross-checked against native Group Policy cmdlets and `gpresult`
+- `Get-GPResultantSetOfPolicy` in logging mode confirmed by diagnostic to require both an elevated session and a prior (not necessarily current) interactive logon by the target user on the client
+- 21 further Pester tests authored alongside the Lab 04 scripts rather than retrofitted, bringing the suite to 70
+- [ADR-018](../architecture/decisions/018-retire-cross-platform-validation-lab.md) retired the planned standalone cross-platform validation lab as redundant with Lab 01, making Scheduled Health Reporting the track's fifth and final lab
+- `Get-LabADServiceHealth.ps1`, `Get-LabWazuhAgentStatus.ps1`, and `Get-LabDockerServiceStatus.ps1` authored and run from WIN11-CLIENT01: DC01's `NTDS`, `DNS`, `Netlogon`, `Kdc`, `W32Time`, and `ADWS` service state via `Get-Service -ComputerName`, Wazuh agent enrollment via the Wazuh Manager REST API, and Docker container state via the Portainer REST API, with no new remoting technology introduced to reach Ubuntu Server
+- each check classified `Healthy`, `Unhealthy`, or `Unknown`, so an unreachable host or API is reported as neither a false all-clear nor a false incident; `Unknown` earned that place three separate times rather than once at design time, twice as a live-only misclassification a fully passing Pester suite had not caught and once as the reason a least-privileged run-as account was rejected
+- `Invoke-LabHealthReport.ps1` authored as the orchestrator: worst-wins aggregation across the three checks, a console table for interactive runs, and a timestamped report file written on every run
+- least-privileged API accounts pursued on both platforms: a `labhealthcheck-wazuh` account under the built-in `agents_readonly` role succeeded; Portainer Community Edition was found to have no equivalent, since it hides existing resources from non-admin users by design, so the admin account stayed as a named, accepted exposure
+- both API credentials stored as DPAPI-protected `Export-CliXml` files outside the repository and loaded non-interactively by the scheduled run, with no plaintext credential in any script, argument, or configuration file
+- `Register-LabHealthReportTask.ps1` authored, the only state-changing script in the health-reporting set and the track's first real `SupportsShouldProcess` implementation: registers the orchestrator as a daily 07:00 Task Scheduler job running as `labadmin` at `RunLevel Limited`, a documented compromise after a live probe proved a plain domain account cannot open the Service Control Manager on DC01
+- the task observed firing unattended twice, once as a `StartWhenAvailable` catch-up after a real power outage and once as a genuine 07:00 time trigger with no one logged on, confirmed by `LastTaskResult 0` and operational-log event `107`
+- a live `Unhealthy` report root-caused to a two-month-old monitoring-stack outage the report itself surfaced, remediated, and followed by a `Healthy` result from the next scheduled firing, demonstrating the classification discriminates a real fault from a clean environment
+- the full combined library, all thirteen scripts and thirteen test files, swept together for the first time: a clean `Invoke-ScriptAnalyzer -Recurse` pass and 172 of 172 Pester tests, closing the track's final success criterion and the track itself
+
+---
+
 ## Success Criteria
 
 This track is considered complete when:
