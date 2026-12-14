@@ -377,3 +377,9 @@ A security control described in a plan as "something you'll enable" is worth che
 
 - [Security defaults in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults) - what security defaults enforce, that Directory Synchronization Accounts are excluded from them, and that they cannot coexist with conditional access policies
 - [Manage emergency access accounts in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access) - that emergency access accounts should be cloud-only on the `onmicrosoft.com` domain and excluded from restrictive conditional access policies, and the two recommendations this lab did not meet: two or more such accounts, and phishing-resistant methods different from those on normal administrative accounts
+
+---
+
+## Later Revision: Entra Connect's Sign-In Identity (2026-12-14)
+
+Design Decisions anticipated that the Directory Synchronization Accounts role would be what Entra Connect creates and uses in Lab 02. On 2026-12-14, Entra Connect's current configuration on `SYNC01` showed the connector authenticating to Microsoft Entra ID as an application with a certificate managed by Entra Connect, not as an account holding that role; whether the role holds any members is left to [Lab 05](05-access-control-and-device-management.md). The reading is recorded in the [2026-12-14 maintenance log entry](../maintenance-log.md#2026-12-14-infrastructure-reactivation).
