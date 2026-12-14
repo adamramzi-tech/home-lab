@@ -256,6 +256,8 @@ All traffic stays outbound. Writeback uses a Service Bus relay over port 443, an
 
 **Virtual machine start order.** DC01 starts first, then `SYNC01` and WIN11-CLIENT01. On `SYNC01`, `Get-ADSyncScheduler` must show `NextSyncCycleStartTimeInUTC` in the future before any step relies on synchronization. A time in the past means the scheduler did not survive a suspend, which only a full restart of the virtual machine corrects.
 
+The [2026-12-14 maintenance log entry](../maintenance-log.md#2026-12-14-infrastructure-reactivation) is the record that the on-premises environment was returned to service before this lab.
+
 ---
 
 ## Implementation

@@ -65,6 +65,7 @@ Architecture documentation lives separately from the lab walkthroughs, so implem
 - [Recovery and rollback planning](docs/architecture/recovery-and-rollback.md)
 - [Enterprise resource plan](docs/architecture/enterprise-resource-plan.md)
 - [Architecture decision records](docs/architecture/decisions/)
+- [Maintenance log](docs/maintenance-log.md)
 
 ---
 
