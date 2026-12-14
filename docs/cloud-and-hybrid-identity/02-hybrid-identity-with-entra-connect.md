@@ -952,3 +952,11 @@ Duplicate Attribute Resiliency and UPN soft match are different mechanisms that 
 **Known issues**
 
 - [Entra Connect 2.6.84.0 displays error when trying to configure containers](https://techcommunity.microsoft.com/discussions/microsoft-entra/entra-connect-2-6-84-0-displays-error-when-trying-to-configure-containers/4549077) - confirms the Container Picker resource error in Synchronization Service Manager as a defect specific to this build, and the recommended workaround of using the installer wizard's own OU filtering page instead
+
+---
+
+## Later Revision: Entra Connector Sign-In Identity (2026-12-14)
+
+Design Decisions states that the Connector account that runs day to day receives the Directory Synchronization Accounts role. On 2026-12-14, the Entra Connect wizard's View or export current configuration page on `SYNC01` showed the connection to Microsoft Entra ID configured with an application (client) ID beginning `6d177c14`, with the application and its certificate both managed by Entra Connect Sync and automatic rotation enabled. The running connector authenticated as an application with a certificate managed by Entra Connect, not as an account holding the Directory Synchronization Accounts role. Whether that role holds any members was not read and is left to Step One of [Lab 05](05-access-control-and-device-management.md).
+
+The reading, and the rotation of that certificate after it was found expired, are recorded in the [2026-12-14 maintenance log entry](../maintenance-log.md#2026-12-14-infrastructure-reactivation).
